@@ -1,11 +1,73 @@
-<h1>Ds Stanikzai</h1>
-<p>I am Eagle 🦅</p>
-<h2>Money: <span id="money">0</span> AFN</h2>
-<button id="clickBtn">Click to Earn!</button>
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<style>
+*{margin:0;padding:0}
+body{background:#000;overflow:hidden;font-family:sans-serif;text-align:center;color:white}
+#game{width:100%;height:100vh;background:linear-gradient(#38bdf8,#e0f2fe);position:relative;overflow:hidden}
+#eagle{position:absolute;font-size:60px;left:30%;top:40%;transition:0.08s;filter:drop-shadow(0 10px 10px rgba(0,0,0,0.3))}
+.cloud{position:absolute;font-size:40px;animation:move 8s linear infinite}
+@keyframes move{from{left:110%}to{left:-20%}}
+.pipe{position:absolute;width:60px;background:linear-gradient(green,#14532d);border:3px solid #052e16;border-radius:10px}
+#score{position:absolute;top:15px;left:0;right:0;font-size:32px;font-weight:900;text-shadow:2px 2px 0 #000;z-index:10}
+#btn{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);background:#facc15;padding:18px 40px;border:none;border-radius:50px;font-size:22px;font-weight:900;z-index:20}
+#over{display:none;position:absolute;top:30%;left:0;right:0;background:rgba(0,0,0,0.85);padding:30px;z-index:30;border-radius:20px;margin:20px}
+</style>
+</head>
+<body>
+<div id="game" onclick="jump()">
+<div id="score">Score: 0 🏆</div>
+<div id="eagle">🦅</div>
+<div class="cloud" style="top:10%">☁️</div>
+<div class="cloud" style="top:25%;animation-delay:3s">☁️</div>
+<div class="cloud" style="top:5%;animation-delay:6s">☁️</div>
+<button id="btn" onclick="event.stopPropagation();start()">▶ PLAY</button>
+<div id="over"><h1>GAME OVER 💀</h1><h2 id="final"></h2><p>Ds Stanikzai</p><button onclick="location.reload()" style="background:gold;padding:15px 30px;border:none;border-radius:20px;font-size:20px;font-weight:bold">Play Again 🔄</button></div>
+</div>
 <script>
-let money = 0;
-document.getElementById("clickBtn").onclick = function(){
-  money = money + 100;
-  document.getElementById("money").innerText = money;
+let y=40, vy=0, score=0, playing=false, pipes=[];
+let eagle=document.getElementById("eagle");
+function jump(){ if(!playing) return; vy=-7; }
+function start(){
+  playing=true; score=0; y=40; pipes=[];
+  document.getElementById("btn").style.display="none";
+  document.getElementById("over").style.display="none";
+  document.querySelectorAll(".pipe").forEach(p=>p.remove());
+  setInterval(createPipe,1800);
+  setInterval(loop,30);
+}
+function createPipe(){
+  if(!playing) return;
+  let gap = 28 + Math.random()*10;
+  let topH = 15 + Math.random()*30;
+  let t=document.createElement("div"); t.className="pipe"; t.style.top="0"; t.style.height=topH+"%"; t.style.left="100%";
+  let b=document.createElement("div"); b.className="pipe"; b.style.bottom="0"; b.style.height=(100-topH-gap)+"%"; b.style.left="100%";
+  document.getElementById("game").appendChild(t);
+  document.getElementById("game").appendChild(b);
+  pipes.push({t,b,x:100,scored:false});
+}
+function loop(){
+  if(!playing) return;
+  vy+=0.5; y+=vy*0.4;
+  if(y<0) y=0; if(y>90){ gameOver(); return; }
+  eagle.style.top=y+"%";
+  eagle.style.transform="rotate("+(vy*3)+"deg)";
+  pipes.forEach(p=>{
+    p.x-=1.2; p.t.style.left=p.x+"%"; p.b.style.left=p.x+"%";
+    if(p.x<28 && p.x>22){
+      let topH=parseFloat(p.t.style.height);
+      if(y<topH || y>topH+28){ gameOver(); }
+    }
+    if(p.x<20 && !p.scored){ p.scored=true; score++; document.getElementById("score").innerText="Score: "+score+" 🏆"; }
+  });
+}
+function gameOver(){
+  playing=false;
+  document.getElementById("final").innerText="Your Score: "+score;
+  if(score>=10) document.getElementById("final").innerText+=" - YOU ARE EAGLE KING 👑";
+  document.getElementById("over").style.display="block";
 }
 </script>
+</body>
+</html>
