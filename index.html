@@ -4,61 +4,63 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <style>
 body{margin:0;background:#111;color:#fff;font-family:sans-serif;text-align:center;overflow:hidden}
-canvas{display:block;width:100%;height:75vh;background:#3f6212}
-#hud{display:flex;justify-content:space-around;padding:8px;background:#000}
-button{padding:14px 18px;border:none;border-radius:15px;font-weight:900;font-size:18px}
-#shoot{background:#ef4444;color:#fff;width:90px;height:90px;border-radius:50%}
-#joy{position:fixed;bottom:10px;left:10px;display:grid;grid-template-columns:40px 40px 40px;gap:5px}
-#joy button{background:#fff;color:#000;padding:10px}
+canvas{display:block;width:100%;height:70vh;background:#4d7c0f}
+button{padding:12px;border:none;border-radius:12px;font-weight:900;font-size:16px;margin:3px}
+#carBtn{background:#22c55e} #gunBtn{background:#ef4444;color:#fff} #getOut{background:#facc15}
 </style>
 </head>
 <body>
-<h2 style="margin:5px">🦅 EAGLE PUBG - By Ds Stanikzai</h2>
-<div id="hud"><div>❤️ <span id="hp">100</span></div><div>🔫 Kills: <span id="kills">0</span></div><div>👥 Alive: <span id="alive">20</span></div><div>🌀 Zone: <span id="zone">100</span></div></div>
+<h3 style="margin:5px">🦅 EAGLE GTA - Kabul City | By Ds Stanikzai</h3>
+<p>❤️ <span id="hp">100</span> | 🔫 <span id="ammo">30</span> | 💀 Kills: <span id="kills">0</span> | <span id="mode">🚶 ON FOOT</span></p>
 <canvas id="c"></canvas>
-<div style="display:flex;justify-content:space-between;padding:10px;align-items:center">
-<div id="joy"><div></div><button onclick="move(0,-12)">⬆️</button><div></div><button onclick="move(-12,0)">⬅️</button><button onclick="move(0,12)">⬇️</button><button onclick="move(12,0)">➡️</button></div>
-<button id="shoot" onclick="shoot()">FIRE 🔫</button>
+<div>
+<button onclick="up()">⬆️</button><br>
+<button onclick="left()">⬅️</button><button onclick="down()">⬇️</button><button onclick="right()">➡️</button>
+<button id="carBtn" onclick="enterCar()">🚗 GET IN CAR</button>
+<button id="gunBtn" onclick="shoot()">🔫 SHOOT</button>
 </div>
-<p id="msg" style="font-size:20px;color:#facc15"></p>
+<p id="msg" style="color:#facc15;font-weight:bold"></p>
 <script>
 let cv=document.getElementById("c"), ctx=cv.getContext("2d");
-function resize(){cv.width=innerWidth; cv.height=innerHeight*0.75} resize();
-let px=cv.width/2, py=cv.height/2, hp=100, kills=0, alive=20, zoneR=500, bullets=[], enemies=[], game=true;
-for(let i=0;i<19;i++){enemies.push({x:Math.random()*cv.width, y:Math.random()*cv.height, hp:30, speed:0.6+Math.random()})}
-function move(dx,dy){px+=dx; py+=dy; px=Math.max(20,Math.min(cv.width-20,px)); py=Math.max(20,Math.min(cv.height-20,py));}
-function shoot(){bullets.push({x:px, y:py-20, vy:-12}); try{let a=new AudioContext(); let o=a.createOscillator(); o.frequency.value=200; o.connect(a.destination); o.start(); setTimeout(()=>o.stop(),60)}catch(e){}}
+function resize(){cv.width=innerWidth; cv.height=innerHeight*0.70} resize();
+let px=100, py=200, hp=100, ammo=30, kills=0, inCar=false, angle=0;
+let car={x:300,y:250};
+let enemies=[];
+for(let i=0;i<6;i++) enemies.push({x:100+Math.random()*cv.width*0.8, y:100+Math.random()*300, hp:40});
+let bullets=[];
+function up(){move(0,-15)} function down(){move(0,15)} function left(){move(-15,0)} function right(){move(15,0)}
+function move(dx,dy){
+  let speed=inCar?22:15;
+  if(inCar){car.x+=dx*1.4; car.y+=dy*1.4; px=car.x; py=car.y;}
+  else{px+=dx; py+=dy;}
+  px=Math.max(20,Math.min(cv.width-20,px)); py=Math.max(20,Math.min(cv.height-20,py));
+  if(inCar){car.x=px; car.y=py;}
+}
+function enterCar(){
+  let d=Math.hypot(px-car.x, py-car.y);
+  if(!inCar && d<80){inCar=true; document.getElementById("mode").innerText="🚗 IN CAR - FAST!"; document.getElementById("msg").innerText="تو داخل ماشین شدی! حالا سریع برو!"; document.getElementById("carBtn").innerText="🚪 GET OUT";}
+  else if(inCar){inCar=false; px+=40; document.getElementById("mode").innerText="🚶 ON FOOT"; document.getElementById("carBtn").innerText="🚗 GET IN CAR";}
+  else document.getElementById("msg").innerText="نزدیک ماشین برو بعد بزن GET IN CAR!";
+}
+function shoot(){
+  if(ammo<=0){document.getElementById("msg").innerText="Reload! صبر کو..."; ammo=30; setTimeout(()=>document.getElementById("ammo").innerText=ammo,1000); return;}
+  ammo--; document.getElementById("ammo").innerText=ammo;
+  bullets.push({x:px, y:py-20, vy:-15});
+}
 function draw(){
   ctx.clearRect(0,0,cv.width,cv.height);
   ctx.fillStyle="#4d7c0f"; ctx.fillRect(0,0,cv.width,cv.height);
-  ctx.fillStyle="#365314"; for(let i=0;i<8;i++) ctx.fillRect(Math.random()*0+ i*120, (i*90)%cv.height, 50, 50);
-  ctx.strokeStyle="#22d3ee"; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(cv.width/2, cv.height/2, zoneR, 0, 7); ctx.stroke();
-  ctx.fillStyle="#14532d"; ctx.beginPath(); ctx.arc(cv.width/2, cv.height/2, zoneR, 0, 7); ctx.fill();
-  if(game) zoneR=Math.max(80, zoneR-0.15);
-  document.getElementById("zone").innerText=Math.floor(zoneR);
-  let dist=Math.hypot(px-cv.width/2, py-cv.height/2);
-  if(dist>zoneR){hp-=0.3; document.getElementById("hp").innerText=Math.floor(hp); if(hp<=0) endGame(false);}
-  enemies.forEach(e=>{
+  ctx.fillStyle="#525252"; ctx.fillRect(0, cv.height/2-40, cv.width, 80);
+  ctx.fillStyle="#facc15"; for(let i=0;i<10;i++) ctx.fillRect(i*80, cv.height/2-5, 40, 8);
+  ctx.fillStyle="#166534"; ctx.fillRect(50,50,80,60); ctx.fillRect(cv.width-150,80,80,60);
+  ctx.font="18px Arial"; ctx.fillText("🏠 HOUSE", 55, 80); ctx.fillText("🕌 MASJID", cv.width-145, 110);
+  ctx.font="50px Arial"; ctx.fillText("🚗", car.x-25, car.y+18);
+  enemies.forEach((e,ei)=>{
     let dx=px-e.x, dy=py-e.y, d=Math.hypot(dx,dy);
-    if(d>10){e.x+=dx/d*e.speed; e.y+=dy/d*e.speed;}
-    ctx.font="32px Arial"; ctx.fillText("💀", e.x, e.y);
-    ctx.fillStyle="red"; ctx.fillRect(e.x-15, e.y-35, 30, 5); ctx.fillStyle="lime"; ctx.fillRect(e.x-15, e.y-35, e.hp, 5);
-    if(d<30){hp-=0.2; document.getElementById("hp").innerText=Math.floor(hp); if(hp<=0) endGame(false);}
+    if(d>20 && !inCar){e.x+=dx/d*0.7; e.y+=dy/d*0.7;}
+    if(d<35 && !inCar){hp-=0.3; document.getElementById("hp").innerText=Math.floor(hp); if(hp<=0){document.getElementById("msg").innerText="💀 YOU DIED! دوباره بازی کو"; setTimeout(()=>location.reload(),3000);}}
+    if(inCar && d<40){e.hp=0;}
+    ctx.font="36px Arial"; ctx.fillText("💀", e.x-18, e.y+12);
+    ctx.fillStyle="red"; ctx.fillRect(e.x-15,e.y-30,30,5); ctx.fillStyle="lime"; ctx.fillRect(e.x-15,e.y-30,e.hp*0.75,5);
   });
-  bullets.forEach(b=>{b.y+=b.vy; ctx.fillStyle="yellow"; ctx.fillRect(b.x, b.y, 5, 12);
-    enemies.forEach((e,idx)=>{ if(Math.abs(b.x-e.x)<25 && Math.abs(b.y-e.y)<25){ e.hp-=15; b.y=-100; if(e.hp<=0){enemies.splice(idx,1); kills++; alive--; document.getElementById("kills").innerText=kills; document.getElementById("alive").innerText=alive+1; if(alive<=1) endGame(true);} }});
-  });
-  bullets=bullets.filter(b=>b.y>0);
-  ctx.font="40px Arial"; ctx.fillText("🪖", px-20, py+15);
-  ctx.fillStyle="#facc15"; ctx.fillText("Ds", px-10, py-25);
-  requestAnimationFrame(draw);
-}
-function endGame(win){
-  if(!game) return; game=false;
-  document.getElementById("msg").innerText = win ? "🏆 #1 WINNER WINNER CHICKEN DINNER! 🍗" : "💀 YOU DIED - #"+alive+" - PLAY AGAIN";
-  setTimeout(()=>location.reload(), 4000);
-}
-draw();
-</script>
-</body>
-</html>
+  enemies=enemies.filter(e=>{ if
