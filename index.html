@@ -1,0 +1,11 @@
+<h1>Ds Stanikzai</h1>
+<p>I am Eagle 🦅</p>
+<h2>Money: <span id="money">0</span> AFN</h2>
+<button id="clickBtn">Click to Earn!</button>
+<script>
+let money = 0;
+document.getElementById("clickBtn").onclick = function(){
+  money = money + 100;
+  document.getElementById("money").innerText = money;
+}
+</script>
